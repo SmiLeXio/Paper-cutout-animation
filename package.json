@@ -1,0 +1,21 @@
+{
+  "name": "zhipianchang",
+  "version": "0.1.0",
+  "private": true,
+  "description": "纸片场 · 轻量纸片动画编辑器",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0",
+    "vite": "^6.0.0"
+  },
+  "dependencies": {
+    "lucide": "^1.34.0"
+  }
+}

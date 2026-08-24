@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f7f9" />
+  <title>纸片场 · 轻量纸片动画</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">片</span><div><b>纸片场</b><small>把画面轻轻演起来</small></div></div>
+      <div class="project-title"><span class="status-dot"></span><span>恐龙与鸟的秘密</span><small id="saveStatus">已保存</small></div>
+      <div class="top-actions">
+        <button class="icon-btn" id="undoBtn" title="撤销 Ctrl+Z" aria-label="撤销"><span data-icon="Undo2"></span></button>
+        <button class="icon-btn" id="redoBtn" title="重做" aria-label="重做"><span data-icon="Redo2"></span></button>
+        <button class="ghost-btn" id="saveBtn">保存</button>
+        <button class="primary-btn" id="exportBtn">导出视频 <span data-icon="ExternalLink"></span></button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="left-panel panel">
+        <div class="panel-tabs"><button class="active" data-left-tab="layers">图层</button><button data-left-tab="assets">素材</button></div>
+        <div id="layersPanel" class="panel-body"></div>
+        <div id="assetsPanel" class="panel-body hidden"></div>
+        <div id="layerSortStatus" class="sr-only" aria-live="polite"></div>
+        <div class="panel-footer"><button class="text-btn" id="resetBtn"><span data-icon="RotateCcw"></span> 恢复示例</button></div>
+      </aside>
+
+      <section class="stage-area">
+        <div class="stage-toolbar">
+          <div class="breadcrumb"><span>场景 01</span><b>恐龙与鸟类</b></div>
+          <div class="canvas-tools"><button class="tool-btn active" id="selectToolBtn" title="选择" aria-label="选择工具"><span data-icon="MousePointer2"></span></button><button class="tool-btn" id="fitBtn" title="适合画布" aria-label="适合画布"><span data-icon="Maximize2"></span></button><span class="zoom-label">适合窗口</span></div>
+        </div>
+        <div class="stage-wrap" id="stageWrap">
+          <svg id="stage" viewBox="0 0 960 540" role="img" aria-label="纸片动画画布">
+            <defs>
+              <filter id="paperShadow" x="-30%" y="-30%" width="160%" height="170%">
+                <feDropShadow id="shadowFilter" dx="4" dy="7" stdDeviation="5" flood-color="#0b2926" flood-opacity=".34" />
+              </filter>
+              <filter id="paperTexture" x="-10%" y="-10%" width="120%" height="120%">
+                <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="17" result="noise" />
+                <feBlend in="SourceGraphic" in2="noise" mode="soft-light" />
+              </filter>
+              <pattern id="grain" width="90" height="90" patternUnits="userSpaceOnUse">
+                <filter id="grainNoise"><feTurbulence baseFrequency=".55" numOctaves="3" seed="9" /></filter>
+                <rect width="90" height="90" filter="url(#grainNoise)" opacity=".14" />
+              </pattern>
+            </defs>
+            <rect width="960" height="540" rx="2" fill="#176f69" />
+            <rect width="960" height="540" fill="url(#grain)" opacity=".4" pointer-events="none" />
+            <g id="sceneRoot"></g>
+            <g id="trajectoryRoot" pointer-events="none"></g>
+            <g id="selectionRoot" pointer-events="none"></g>
+          </svg>
+          <div class="stage-hint" id="stageHint" aria-live="polite">拖动纸片调整位置</div>
+        </div>
+      </section>
+
+      <aside class="right-panel panel">
+        <div class="right-heading"><div><small>已选择</small><h2 id="selectedName">霸王龙</h2></div><button class="more-btn" aria-label="更多选项" title="更多选项"><span data-icon="Ellipsis"></span></button></div>
+        <div id="actionLibrary">
+          <h3>让它怎么动？</h3>
+          <p class="muted">点一下动作，就加到当前时间</p>
+          <div id="actionCategories"></div>
+        </div>
+        <div id="actionInspector" class="hidden"></div>
+        <div class="paper-control">
+          <div class="control-label"><span>纸片感</span><b id="paperValue">62%</b></div>
+          <input id="paperSlider" type="range" min="0" max="100" value="62" />
+          <div class="range-labels"><span>干净</span><span>手工</span></div>
+        </div>
+      </aside>
+      <div class="resize-handle resize-left" role="separator" tabindex="0" aria-orientation="vertical" aria-label="调整左侧栏宽度"></div>
+      <div class="resize-handle resize-right" role="separator" tabindex="0" aria-orientation="vertical" aria-label="调整右侧栏宽度"></div>
+    </main>
+
+    <section class="timeline-panel">
+      <div class="resize-handle resize-timeline" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="调整时间轴高度"></div>
+      <div class="timeline-head">
+        <div class="playback">
+          <button class="round-btn" id="homeBtn" title="回到开头" aria-label="回到开头"><span data-icon="SkipBack"></span></button>
+          <button class="play-btn" id="playBtn" title="播放/暂停（空格）" aria-label="播放"><span data-icon="Play"></span></button>
+          <span id="timeDisplay">00:00.0 / 00:08.0</span>
+        </div>
+        <div class="timeline-tip"><span class="spark">✦</span> 动作像积木一样拖动</div>
+        <div class="timeline-tools"><button id="deleteActionBtn">删除动作</button><span>吸附 0.1s</span></div>
+      </div>
+      <div class="timeline-scroll" id="timelineScroll">
+        <div id="timeline"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="guideModal">
+    <div class="guide-card">
+      <button class="modal-close" data-close="guideModal" aria-label="关闭" title="关闭"><span data-icon="X"></span></button>
+      <span class="eyebrow">欢迎来到纸片场</span>
+      <h1>不用学动画，三步让画面动起来</h1>
+      <div class="guide-steps">
+        <div><b>1</b><span>点一个纸片<small>画布或图层都可以</small></span></div>
+        <i>→</i><div><b>2</b><span>选一种动作<small>漂浮、弹出或强调</small></span></div>
+        <i>→</i><div><b>3</b><span>拖动时间块<small>决定什么时候发生</small></span></div>
+      </div>
+      <button class="primary-btn wide" data-close="guideModal">开始创作</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="exportModal">
+    <div class="export-card">
+      <button class="modal-close" data-close="exportModal" aria-label="关闭" title="关闭"><span data-icon="X"></span></button>
+      <span class="eyebrow">导出准备</span><h1>作品已经准备好了</h1>
+      <div class="export-preview"><div class="mini-scene">片</div><div><b>恐龙与鸟的秘密</b><small>8 秒 · 30 FPS</small></div></div>
+      <div class="export-grid"><label>画面规格<b>1920 × 1080</b></label><label>视频格式<b>MP4 · H.264</b></label><label>动画风格<b>纸片定格 · 10 FPS</b></label><label>预计大小<b>约 6–12 MB</b></label></div>
+      <div class="notice">当前为编辑器首版，已完成动画编排与预览；下一阶段接入 FFmpeg 后开放本地 MP4 编码。</div>
+      <button class="primary-btn wide" data-close="exportModal">返回继续编辑</button>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

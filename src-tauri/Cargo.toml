@@ -1,0 +1,20 @@
+[package]
+name = "zhipianchang"
+version = "0.1.0"
+description = "纸片场桌面应用"
+authors = ["纸片场"]
+edition = "2021"
+
+[lib]
+name = "zhipianchang_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
